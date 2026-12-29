@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BrewClub — Digital Loyalty Stamp Card Demo</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.7); opacity: 0; }
+      70% { transform: scale(1.1); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .stamp-pop { animation: popIn 0.3s ease-out; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade { animation: fadeUp 0.22s ease-out; }
+  </style>
+</head>
+<body class="min-h-screen text-slate-900 flex flex-col items-center sm:py-6 sm:px-4">
+
+  <!-- Top Role Switcher (For live pitch walkthrough) -->
+  <div class="w-full max-w-md bg-slate-950 text-white px-3 py-2.5 sm:rounded-t-2xl flex items-center justify-between gap-2 shadow-md sticky top-0 z-40">
+    <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-300 shrink-0">
+      <i data-lucide="coffee" class="w-3.5 h-3.5 text-amber-400"></i>
+      <span>Demo View</span>
+    </div>
+    <div class="flex bg-slate-800 p-0.5 rounded-lg text-xs font-medium">
+      <button id="view-customer" class="px-2.5 py-1 rounded-md transition-colors bg-amber-500 text-slate-950 font-semibold">Customer</button>
+      <button id="view-cashier" class="px-2.5 py-1 rounded-md transition-colors text-slate-300 hover:text-white">Cashier</button>
+      <button id="view-owner" class="px-2.5 py-1 rounded-md transition-colors text-slate-300 hover:text-white">Owner</button>
+    </div>
+  </div>
+
+  <!-- Main Mobile Shell -->
+  <main class="w-full max-w-md bg-white sm:rounded-b-2xl shadow-xl overflow-hidden min-h-[calc(100vh-44px)] sm:min-h-[740px] flex flex-col">
+
+    <!-- ==================== VIEW 1: CUSTOMER CARD ==================== -->
+    <section id="panel-customer" class="flex-1 flex flex-col bg-stone-50 animate-fade">
+      <header class="bg-gradient-to-br from-stone-900 via-amber-950 to-amber-900 text-white px-5 pt-6 pb-8">
+        <div class="flex items-center justify-between mb-3">
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider bg-white/15 px-2.5 py-1 rounded-full text-amber-200">
+            <i data-lucide="award" class="w-3 h-3"></i>
+            Digital Loyalty Pass
+          </span>
+          <span class="text-[11px] text-amber-200/80 font-medium">No App Needed</span>
+        </div>
+        <h1 class="text-2xl font-extrabold tracking-tight">Roast &amp; Brew Club</h1>
+        <p class="text-xs text-amber-100/80 mt-1">Collect 5 stamps • Get your 6th Coffee or Dessert FREE</p>
+
+        <!-- Phone Lookup Bar -->
+        <form id="lookup-form" class="mt-4 flex gap-2">
+          <div class="flex flex-1 bg-white/10 border border-white/20 rounded-xl overflow-hidden focus-within:border-amber-400">
+            <span class="px-2.5 py-2 text-xs font-semibold text-amber-200 flex items-center">+91</span>
+            <input id="lookup-phone" type="tel" maxlength="10" value="9811204512" placeholder="Enter 10-digit number" class="w-full bg-transparent text-white placeholder-amber-200/50 text-sm px-1 py-2 focus:outline-none font-medium" />
+          </div>
+          <button type="submit" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shrink-0 transition-colors">Check</button>
+        </form>
+        <div class="flex items-center gap-1.5 mt-2.5 text-[11px] text-amber-200/75 overflow-x-auto">
+          <span class="shrink-0">Try:</span>
+          <button type="button" data-quick-phone="9811204512" class="quick-phone-btn underline hover:text-white shrink-0">Ananya (4/5)</button>
+          <span>•</span>
+          <button type="button" data-quick-phone="9899341208" class="quick-phone-btn underline hover:text-white shrink-0">Kabir (5/5 Ready!)</button>
+          <span>•</span>
+          <button type="button" data-quick-phone="9717882311" class="quick-phone-btn underline hover:text-white shrink-0">Priya (2/5)</button>
+        </div>
+      </header>
+
+      <div class="px-5 -mt-4 pb-6 flex-1 space-y-4">
+        <!-- Live Digital Stamp Card -->
+        <div class="bg-white rounded-2xl p-5 border border-stone-200 shadow-md">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <p id="cust-name" class="text-base font-extrabold text-slate-900">Ananya Verma</p>
+              <p id="cust-meta" class="text-xs text-slate-500">+91 9811204512 • 12 lifetime visits</p>
+            </div>
+            <span id="cust-status-pill" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">4 / 5 Stamps</span>
+          </div>
+
+          <!-- 5 Stamp Circles + 6th Free Reward Circle -->
+          <div id="stamp-grid" class="grid grid-cols-3 gap-3 my-4">
+            <!-- Dynamically rendered -->
+          </div>
+
+          <!-- Progress / Reward Banner -->
+          <div id="cust-reward-banner" class="rounded-xl p-3.5 text-center bg-amber-50 border border-amber-200">
+            <p class="text-xs font-bold text-amber-900">Just 1 more visit to unlock your FREE Coffee!</p>
+          </div>
+        </div>
+
+        <!-- Recent Visit History -->
+        <div class="bg-white rounded-2xl p-4 border border-stone-200 shadow-sm">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">Your Recent Stamps</h3>
+          <div id="cust-history" class="space-y-2 text-xs">
+            <!-- Dynamically rendered -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: CASHIER PIN PAD ==================== -->
+    <section id="panel-cashier" class="hidden flex-1 flex flex-col bg-slate-50 animate-fade">
+      <header class="bg-slate-900 text-white px-5 py-5">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Counter Billing Screen</span>
+            <h2 class="text-xl font-extrabold mt-0.5">Cashier Stamp Terminal</h2>
+          </div>
+          <button id="btn-lock-cashier" class="hidden text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1.5 rounded-lg flex items-center gap-1 transition-colors">
+            <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+            Lock
+          </button>
+        </div>
+        <p class="text-xs text-slate-400 mt-1">Takes under 5 seconds at billing • Anti-fraud PIN protected</p>
+      </header>
+
+      <!-- PIN Lock Screen -->
+      <div id="cashier-lock-screen" class="p-6 flex-1 flex flex-col justify-center items-center text-center space-y-4">
+        <div class="w-12 h-12 rounded-2xl bg-slate-900 text-amber-400 flex items-center justify-center shadow-md">
+          <i data-lucide="shield-check" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">Enter Staff PIN</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Prevents unauthorized stamps (Demo PIN: <strong class="text-slate-800">1234</strong>)</p>
+        </div>
+        <div class="flex gap-2 justify-center">
+          <input id="pin-input" type="password" maxlength="4" placeholder="••••" class="w-36 text-center text-2xl tracking-[0.4em] font-extrabold py-2.5 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        </div>
+        <div class="flex gap-2">
+          <button id="btn-unlock-pin" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition-colors">Unlock Terminal</button>
+          <button id="btn-autofill-pin" class="px-3.5 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-xs transition-colors">Auto-fill 1234</button>
+        </div>
+      </div>
+
+      <!-- Unlocked Cashier Terminal -->
+      <div id="cashier-terminal" class="hidden p-5 flex-1 space-y-4">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <label for="cashier-phone" class="text-xs font-bold text-slate-700">Customer Mobile Number</label>
+            <span class="text-[11px] font-semibold text-emerald-600">Staff: Rahul (PIN Verified)</span>
+          </div>
+          <div class="flex">
+            <span class="inline-flex items-center px-3 text-sm font-semibold text-slate-500 bg-slate-100 border border-r-0 border-slate-300 rounded-l-xl">+91</span>
+            <input id="cashier-phone" type="tel" maxlength="10" value="9811204512" placeholder="10-digit number" class="w-full px-3 py-2.5 text-sm font-semibold rounded-r-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+          <input id="cashier-name" type="text" placeholder="Customer Name (only needed for brand-new customers)" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+
+          <!-- Live Matched Customer Preview -->
+          <div id="cashier-match-box" class="rounded-xl bg-slate-50 border border-slate-200 p-3 flex items-center justify-between">
+            <div>
+              <p id="cm-name" class="text-sm font-bold text-slate-900">Ananya Verma</p>
+              <p id="cm-stamps" class="text-xs text-slate-600">Current Stamps: <strong>4 / 5</strong></p>
+            </div>
+            <span id="cm-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">Regular</span>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <button id="btn-add-stamp" class="py-3 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-[0.98] text-white font-extrabold text-sm shadow-sm transition-all flex items-center justify-center gap-1.5">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i>
+              +1 Stamp
+            </button>
+            <button id="btn-redeem-reward" class="py-3 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed text-white font-extrabold text-sm shadow-sm transition-all flex items-center justify-center gap-1.5">
+              <i data-lucide="gift" class="w-4 h-4"></i>
+              Redeem Free
+            </button>
+          </div>
+
+          <!-- ₹0 WhatsApp Receipt Bar -->
+          <div id="wa-receipt-box" class="hidden animate-fade rounded-xl bg-emerald-50 border border-emerald-200 p-3 space-y-2">
+            <p id="wa-receipt-text" class="text-xs text-emerald-900 leading-relaxed"></p>
+            <button id="btn-copy-receipt" class="w-full py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors">
+              <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+              Copy ₹0 WhatsApp Receipt
+            </button>
+          </div>
+        </div>
+
+        <!-- Anti-Fraud Staff Audit Log -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Live Counter Audit Log</h3>
+            <span class="text-[10px] font-semibold text-slate-400">Anti-fraud trail</span>
+          </div>
+          <div id="audit-log" class="space-y-2 text-xs max-h-44 overflow-y-auto">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: OWNER MONTHLY REPORT ==================== -->
+    <section id="panel-owner" class="hidden flex-1 flex flex-col bg-slate-50 animate-fade">
+      <header class="bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950 text-white px-5 py-5">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Monthly Owner Report</span>
+        <h2 class="text-xl font-extrabold mt-0.5">Loyalty &amp; Repeat Insights</h2>
+        <p class="text-xs text-slate-400 mt-0.5">Why owners happily pay ₹2,500/mo—real repeat customer data.</p>
+
+        <div class="grid grid-cols-3 gap-2 mt-4">
+          <div class="bg-white/10 rounded-xl p-2.5 text-center">
+            <p id="own-total-cust" class="text-lg font-extrabold text-white">5</p>
+            <p class="text-[10px] text-slate-300">Active Regulars</p>
+          </div>
+          <div class="bg-white/10 rounded-xl p-2.5 text-center">
+            <p id="own-total-stamps" class="text-lg font-extrabold text-amber-400">34</p>
+            <p class="text-[10px] text-slate-300">Total Stamps</p>
+          </div>
+          <div class="bg-white/10 rounded-xl p-2.5 text-center">
+            <p id="own-total-redeemed" class="text-lg font-extrabold text-emerald-400">4</p>
+            <p class="text-[10px] text-slate-300">Rewards Claimed</p>
+          </div>
+        </div>
+      </header>
+
+      <div class="p-4 flex-1 space-y-4">
+        <!-- Lapsed Regulars Alert (The #1 Retainer Seller) -->
+        <div class="bg-white rounded-2xl p-4 border border-amber-200 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">Win-Back Alert</span>
+              <h3 class="text-sm font-extrabold text-slate-900 mt-1">Regulars Missing 30+ Days</h3>
+            </div>
+            <span id="lapsed-count" class="text-xs font-bold text-amber-700">2 VIPs</span>
+          </div>
+          <div id="lapsed-list" class="space-y-2">
+            <!-- Dynamically rendered -->
+          </div>
+        </div>
+
+        <!-- Top VIP Regulars Leaderboard -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Top Repeat Spenders</h3>
+            <button id="btn-export-report" class="text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg flex items-center gap-1 transition-colors">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              CSV
+            </button>
+          </div>
+          <div id="vip-list" class="space-y-2">
+            <!-- Dynamically rendered -->
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-950 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200">
+    Done!
+  </div>
+
+  <script>
+    const GOAL = 5;
+    const DEFAULT_DATA = {
+      customers: {
+        "9811204512": {
+          name: "Ananya Verma", phone: "9811204512", stamps: 4, lifetimeVisits: 12, redeemed: 1, lastVisitDaysAgo: 2,
+          history: ["+1 Stamp • Iced Latte (2 days ago)", "+1 Stamp • Paneer Panini (6 days ago)", "🎁 Redeemed Free Coffee (18 days ago)"]
+        },
+        "9899341208": {
+          name: "Kabir Malhotra", phone: "9899341208", stamps: 5, lifetimeVisits: 10, redeemed: 1, lastVisitDaysAgo: 1,
+          history: ["+1 Stamp • Cold Brew (Yesterday — Reward Unlocked!)", "+1 Stamp • Cappuccino (5 days ago)"]
+        },
+        "9717882311": {
+          name: "Priya Nair", phone: "9717882311", stamps: 2, lifetimeVisits: 7, redeemed: 1, lastVisitDaysAgo: 4,
+          history: ["+1 Stamp • Hazelnut Frappe (4 days ago)", "+1 Stamp • Brownie Combo (11 days ago)"]
+        },
+        "9810456721": {
+          name: "Rohan Kapoor", phone: "9810456721", stamps: 3, lifetimeVisits: 8, redeemed: 1, lastVisitDaysAgo: 34,
+          history: ["+1 Stamp • Americano (34 days ago)"]
+        },
+        "9958112233": {
+          name: "Meera Joshi", phone: "9958112233", stamps: 4, lifetimeVisits: 9, redeemed: 0, lastVisitDaysAgo: 41,
+          history: ["+1 Stamp • Matcha Latte (41 days ago)"]
+        }
+      },
+      audit: [
+        { time: "Today, 2:10 PM", text: "+1 Stamp → Kabir Malhotra (by Staff: Rahul)" },
+        { time: "Yesterday, 6:45 PM", text: "+1 Stamp → Ananya Verma (by Staff: Rahul)" },
+        { time: "3 days ago", text: "🎁 Redeemed Free Coffee → Priya Nair (by Staff: Rahul)" }
+      ]
+    };
+
+    let state = {
+      view: "customer",
+      activePhone: "9811204512",
+      cashierUnlocked: false,
+      data: JSON.parse(JSON.stringify(DEFAULT_DATA))
+    };
+
+    try {
+      const saved = localStorage.getItem("brewclub_loyalty_demo_v1");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && parsed.customers && parsed.audit) state.data = parsed;
+      }
+    } catch (e) {}
+
+    function saveData() {
+      try { localStorage.setItem("brewclub_loyalty_demo_v1", JSON.stringify(state.data)); } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("opacity-0");
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.classList.add("opacity-0"), 2300);
+    }
+
+    function copyText(text, msg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
+      } else {
+        fallbackCopy(text, msg);
+      }
+    }
+
+    function fallbackCopy(text, msg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); showToast(msg); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function switchView(v) {
+      state.view = v;
+      ["customer", "cashier", "owner"].forEach(name => {
+        document.getElementById("panel-" + name).classList.toggle("hidden", name !== v);
+        const btn = document.getElementById("view-" + name);
+        btn.className = name === v
+          ? "px-2.5 py-1 rounded-md transition-colors bg-amber-500 text-slate-950 font-semibold"
+          : "px-2.5 py-1 rounded-md transition-colors text-slate-300 hover:text-white";
+      });
+      if (v === "customer") renderCustomer();
+      if (v === "cashier") renderCashier();
+      if (v === "owner") renderOwner();
+      lucide.createIcons();
+    }
+
+    function renderCustomer() {
+      const c = state.data.customers[state.activePhone];
+      const nameEl = document.getElementById("cust-name");
+      const metaEl = document.getElementById("cust-meta");
+      const pillEl = document.getElementById("cust-status-pill");
+      const gridEl = document.getElementById("stamp-grid");
+      const bannerEl = document.getElementById("cust-reward-banner");
+      const histEl = document.getElementById("cust-history");
+
+      if (!c) {
+        nameEl.textContent = "New Customer";
+        metaEl.textContent = `+91 ${state.activePhone} • 0 visits yet`;
+        pillEl.textContent = "0 / 5 Stamps";
+        pillEl.className = "text-xs font-extrabold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600";
+        gridEl.innerHTML = buildStampCircles(0);
+        bannerEl.className = "rounded-xl p-3.5 text-center bg-slate-100 border border-slate-200";
+        bannerEl.innerHTML = `<p class="text-xs font-semibold text-slate-700">Ask the cashier to add your 1st stamp today!</p>`;
+        histEl.innerHTML = `<p class="text-slate-400">No stamps logged yet. Switch to Cashier view to add one!</p>`;
+        lucide.createIcons();
+        return;
+      }
+
+      nameEl.textContent = c.name;
+      metaEl.textContent = `+91 ${c.phone} • ${c.lifetimeVisits} lifetime visits`;
+      const isFull = c.stamps >= GOAL;
+      pillEl.textContent = isFull ? "REWARD READY!" : `${c.stamps} / ${GOAL} Stamps`;
+      pillEl.className = isFull
+        ? "text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800"
+        : "text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800";
+
+      gridEl.innerHTML = buildStampCircles(c.stamps);
+
+      if (isFull) {
+        bannerEl.className = "rounded-xl p-3.5 text-center bg-emerald-50 border-2 border-dashed border-emerald-400";
+        bannerEl.innerHTML = `<p class="text-xs font-extrabold text-emerald-900">🎉 FREE Coffee or Dessert Unlocked!</p><p class="text-[11px] text-emerald-700 mt-0.5">Show this screen at the billing counter to redeem.</p>`;
+      } else {
+        const left = GOAL - c.stamps;
+        bannerEl.className = "rounded-xl p-3.5 text-center bg-amber-50 border border-amber-200";
+        bannerEl.innerHTML = `<p class="text-xs font-bold text-amber-900">Just ${left} more ${left === 1 ? 'visit' : 'visits'} to unlock your FREE Coffee!</p>`;
+      }
+
+      histEl.innerHTML = c.history.slice(0, 4).map(h => `
+        <div class="flex items-center gap-2 py-1.5 border-b border-slate-100 last:border-0 text-slate-600">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0"></span>
+          <span>${h}</span>
+        </div>
+      `).join("");
+      lucide.createIcons();
+    }
+
+    function buildStampCircles(count) {
+      let html = "";
+      for (let i = 1; i <= GOAL; i++) {
+        const filled = i <= count;
+        html += `
+          <div class="aspect-square rounded-2xl flex flex-col items-center justify-center border-2 transition-all ${filled ? 'bg-amber-600 border-amber-600 text-white shadow-sm stamp-pop' : 'bg-stone-50 border-dashed border-stone-300 text-stone-400'}">
+            <i data-lucide="${filled ? 'coffee' : 'circle-dashed'}" class="w-6 h-6"></i>
+            <span class="text-[10px] font-bold mt-1">${filled ? 'Stamped' : '#' + i}</span>
+          </div>
+        `;
+      }
+      const unlocked = count >= GOAL;
+      html += `
+        <div class="aspect-square rounded-2xl flex flex-col items-center justify-center border-2 transition-all ${unlocked ? 'bg-emerald-600 border-emerald-600 text-white shadow-md stamp-pop' : 'bg-emerald-50/60 border-dashed border-emerald-300 text-emerald-700'}">
+          <i data-lucide="gift" class="w-6 h-6"></i>
+          <span class="text-[10px] font-extrabold mt-1">${unlocked ? 'FREE!' : '6th FREE'}</span>
+        </div>
+      `;
+      return html;
+    }
+
+    function renderCashier() {
+      document.getElementById("cashier-lock-screen").classList.toggle("hidden", state.cashierUnlocked);
+      document.getElementById("cashier-terminal").classList.toggle("hidden", !state.cashierUnlocked);
+      document.getElementById("btn-lock-cashier").classList.toggle("hidden", !state.cashierUnlocked);
+      if (state.cashierUnlocked) {
+        updateCashierMatch();
+        renderAuditLog();
+      }
+    }
+
+    function updateCashierMatch() {
+      const phone = document.getElementById("cashier-phone").value.replace(/\D/g, "");
+      const c = state.data.customers[phone];
+      const nameEl = document.getElementById("cm-name");
+      const stampsEl = document.getElementById("cm-stamps");
+      const badgeEl = document.getElementById("cm-badge");
+      const redeemBtn = document.getElementById("btn-redeem-reward");
+
+      if (c) {
+        nameEl.textContent = c.name;
+        stampsEl.innerHTML = `Current Stamps: <strong>${c.stamps} / ${GOAL}</strong>`;
+        if (c.stamps >= GOAL) {
+          badgeEl.textContent = "Reward Ready!";
+          badgeEl.className = "text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800";
+          redeemBtn.disabled = false;
+        } else {
+          badgeEl.textContent = "Regular";
+          badgeEl.className = "text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800";
+          redeemBtn.disabled = true;
+        }
+      } else {
+        nameEl.textContent = phone.length === 10 ? "New Customer (Will Auto-Create)" : "Enter 10-digit number";
+        stampsEl.innerHTML = `Current Stamps: <strong>0 / ${GOAL}</strong>`;
+        badgeEl.textContent = "New";
+        badgeEl.className = "text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-200 text-slate-700";
+        redeemBtn.disabled = true;
+      }
+    }
+
+    function renderAuditLog() {
+      const el = document.getElementById("audit-log");
+      el.innerHTML = state.data.audit.slice(0, 8).map(a => `
+        <div class="flex items-start justify-between gap-2 py-1.5 border-b border-slate-100 last:border-0">
+          <span class="text-slate-700 font-medium">${a.text}</span>
+          <span class="text-[10px] text-slate-400 shrink-0">${a.time}</span>
+        </div>
+      `).join("");
+    }
+
+    function renderOwner() {
+      const list = Object.values(state.data.customers);
+      const totalStamps = list.reduce((s, c) => s + c.lifetimeVisits, 0);
+      const totalRedeemed = list.reduce((s, c) => s + c.redeemed, 0);
+
+      document.getElementById("own-total-cust").textContent = String(list.length);
+      document.getElementById("own-total-stamps").textContent = String(totalStamps);
+      document.getElementById("own-total-redeemed").textContent = String(totalRedeemed);
+
+      const lapsed = list.filter(c => c.lastVisitDaysAgo >= 30);
+      document.getElementById("lapsed-count").textContent = `${lapsed.length} VIPs`;
+      document.getElementById("lapsed-list").innerHTML = lapsed.map(c => `
+        <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3 flex items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-extrabold text-slate-900">${c.name} <span class="font-semibold text-amber-800">(${c.stamps}/${GOAL} stamps)</span></p>
+            <p class="text-[11px] text-slate-500">Last visit: ${c.lastVisitDaysAgo} days ago • +91 ${c.phone}</p>
+          </div>
+          <button data-winback-name="${c.name}" data-winback-stamps="${c.stamps}" class="winback-btn px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shrink-0 transition-colors">Win-Back Msg</button>
+        </div>
+      `).join("");
+
+      const vips = [...list].sort((a, b) => b.lifetimeVisits - a.lifetimeVisits).slice(0, 4);
+      document.getElementById("vip-list").innerHTML = vips.map((c, idx) => `
+        <div class="flex items-center justify-between py-2 border-b border-slate-100 last:border-0">
+          <div class="flex items-center gap-2.5">
+            <span class="w-6 h-6 rounded-full bg-slate-900 text-amber-400 text-[11px] font-extrabold flex items-center justify-center">${idx + 1}</span>
+            <div>
+              <p class="text-xs font-bold text-slate-900">${c.name}</p>
+              <p class="text-[11px] text-slate-500">${c.lifetimeVisits} visits • ${c.redeemed} rewards claimed</p>
+            </div>
+          </div>
+          <span class="text-xs font-extrabold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md">${c.stamps}/${GOAL}</span>
+        </div>
+      `).join("");
+
+      document.querySelectorAll(".winback-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const first = btn.dataset.winbackName.split(" ")[0];
+          const st = Number(btn.dataset.winbackStamps);
+          const left = Math.max(1, GOAL - st);
+          const msg = `☕ Hey ${first}! We've missed you at Roast & Brew! You already have ${st}/${GOAL} stamps saved—just ${left} more visit for your FREE Coffee. Drop by this week for a bonus treat!`;
+          copyText(msg, `Copied win-back message for ${first}!`);
+        });
+      });
+    }
+
+    // Event Wiring
+    document.getElementById("view-customer").addEventListener("click", () => switchView("customer"));
+    document.getElementById("view-cashier").addEventListener("click", () => switchView("cashier"));
+    document.getElementById("view-owner").addEventListener("click", () => switchView("owner"));
+
+    document.getElementById("lookup-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const ph = document.getElementById("lookup-phone").value.replace(/\D/g, "");
+      if (ph.length !== 10) { showToast("Enter a valid 10-digit mobile number."); return; }
+      state.activePhone = ph;
+      renderCustomer();
+    });
+
+    document.querySelectorAll(".quick-phone-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const ph = btn.dataset.quickPhone;
+        document.getElementById("lookup-phone").value = ph;
+        state.activePhone = ph;
+        renderCustomer();
+      });
+    });
+
+    document.getElementById("btn-autofill-pin").addEventListener("click", () => {
+      document.getElementById("pin-input").value = "1234";
+    });
+
+    document.getElementById("btn-unlock-pin").addEventListener("click", () => {
+      if (document.getElementById("pin-input").value === "1234") {
+        state.cashierUnlocked = true;
+        renderCashier();
+        showToast("Cashier terminal unlocked!");
+      } else {
+        showToast("Wrong PIN — try 1234.");
+      }
+    });
+
+    document.getElementById("btn-lock-cashier").addEventListener("click", () => {
+      state.cashierUnlocked = false;
+      document.getElementById("pin-input").value = "";
+      renderCashier();
+    });
+
+    document.getElementById("cashier-phone").addEventListener("input", updateCashierMatch);
+
+    document.getElementById("btn-add-stamp").addEventListener("click", () => {
+      const phone = document.getElementById("cashier-phone").value.replace(/\D/g, "");
+      if (phone.length !== 10) { showToast("Enter a 10-digit mobile number."); return; }
+      let c = state.data.customers[phone];
+      if (!c) {
+        const nm = document.getElementById("cashier-name").value.trim() || "Walk-in Guest";
+        c = { name: nm, phone, stamps: 0, lifetimeVisits: 0, redeemed: 0, lastVisitDaysAgo: 0, history: [] };
+        state.data.customers[phone] = c;
+      }
+      if (c.stamps >= GOAL) {
+        showToast("Card is already full! Tap Redeem Free first.");
+        return;
+      }
+      c.stamps += 1;
+      c.lifetimeVisits += 1;
+      c.lastVisitDaysAgo = 0;
+      c.history.unshift(`+1 Stamp added at counter (Just now)`);
+      state.data.audit.unshift({ time: "Just now", text: `+1 Stamp → ${c.name} (${c.stamps}/${GOAL}) by Staff: Rahul` });
+      state.activePhone = phone;
+      document.getElementById("lookup-phone").value = phone;
+      saveData();
+      updateCashierMatch();
+      renderAuditLog();
+
+      const msg = c.stamps >= GOAL
+        ? `🎉 Congrats ${c.name.split(" ")[0]}! You now have ${GOAL}/${GOAL} stamps at Roast & Brew—your FREE Coffee/Dessert is unlocked for your next visit!`
+        : `☕ Thanks for visiting Roast & Brew, ${c.name.split(" ")[0]}! You now have ${c.stamps}/${GOAL} stamps. Only ${GOAL - c.stamps} more for a FREE Coffee!`;
+      document.getElementById("wa-receipt-text").textContent = msg;
+      document.getElementById("wa-receipt-box").classList.remove("hidden");
+      showToast(`+1 Stamp added for ${c.name}!`);
+    });
+
+    document.getElementById("btn-redeem-reward").addEventListener("click", () => {
+      const phone = document.getElementById("cashier-phone").value.replace(/\D/g, "");
+      const c = state.data.customers[phone];
+      if (!c || c.stamps < GOAL) { showToast("Customer needs 5 stamps to redeem."); return; }
+      c.stamps = 0;
+      c.redeemed += 1;
+      c.lastVisitDaysAgo = 0;
+      c.history.unshift("🎁 Redeemed FREE Coffee / Dessert (Just now)");
+      state.data.audit.unshift({ time: "Just now", text: `🎁 Redeemed FREE Reward → ${c.name} by Staff: Rahul` });
+      saveData();
+      updateCashierMatch();
+      renderAuditLog();
+      document.getElementById("wa-receipt-box").classList.add("hidden");
+      showToast(`Reward redeemed for ${c.name}! Card reset to 0/5.`);
+    });
+
+    document.getElementById("btn-copy-receipt").addEventListener("click", () => {
+      copyText(document.getElementById("wa-receipt-text").textContent, "WhatsApp receipt copied!");
+    });
+
+    document.getElementById("btn-export-report").addEventListener("click", () => {
+      const header = "Name,Phone,CurrentStamps,LifetimeVisits,RewardsRedeemed,DaysSinceLastVisit\n";
+      const rows = Object.values(state.data.customers).map(c =>
+        `"${c.name}","+91${c.phone}",${c.stamps},${c.lifetimeVisits},${c.redeemed},${c.lastVisitDaysAgo}`
+      ).join("\n");
+      const blob = new Blob([header + rows], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "loyalty_monthly_report.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Downloaded loyalty_monthly_report.csv!");
+    });
+
+    // Init
+    renderCustomer();
+    lucide.createIcons();
+  </script>
+</body>
+</html>
